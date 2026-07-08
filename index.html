@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setu — find the government schemes you qualify for</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EFE4;
+    --paper-raised:#FFFFFF;
+    --ink:#1E2A44;
+    --ink-soft:#4B5568;
+    --navy:#22314F;
+    --navy-deep:#141E33;
+    --amber:#B9791F;
+    --amber-deep:#7A4E10;
+    --green:#2F5233;
+    --green-pale:#E4ECE1;
+    --red-clay:#9B3D2C;
+    --red-pale:#F3E3DE;
+    --line:#D9D2C0;
+    --line-strong:#C3B9A0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Source Serif 4', serif;
+    font-weight:600;
+    margin:0;
+    color:var(--navy-deep);
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+
+  /* header */
+  header.site{
+    background:var(--navy-deep);
+    color:#EFE9DA;
+    padding:18px 0;
+    border-bottom:3px solid var(--amber);
+  }
+  header.site .wrap{display:flex; align-items:center; justify-content:space-between;}
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:50%;
+    border:2px solid var(--amber);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Source Serif 4', serif; font-weight:600; font-size:16px;
+    color:var(--amber);
+  }
+  .brand-name{font-family:'Source Serif 4', serif; font-size:20px; font-weight:600; color:#F6F1E4;}
+  .brand-tag{font-size:12px; color:#B9C0CE; letter-spacing:.03em;}
+
+  /* hero / form */
+  .hero{padding:56px 0 40px;}
+  .hero h1{font-size:34px; line-height:1.25; max-width:620px;}
+  .hero p.lede{color:var(--ink-soft); font-size:16px; max-width:560px; margin-top:12px;}
+
+  .form-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:28px;
+    margin-top:32px;
+    position:relative;
+  }
+  .form-card::before{
+    content:"application";
+    position:absolute; top:-11px; left:24px;
+    background:var(--navy-deep); color:#EFE9DA;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em;
+    padding:3px 10px; border-radius:3px; text-transform:uppercase;
+  }
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px 24px;}
+  .field label{
+    display:block; font-size:12px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--ink-soft); margin-bottom:6px; font-weight:500;
+  }
+  .field input, .field select{
+    width:100%; padding:10px 12px; font-size:15px;
+    border:1px solid var(--line-strong); border-radius:4px;
+    background:#FCFAF4; color:var(--ink); font-family:'IBM Plex Sans', sans-serif;
+  }
+  .field input:focus, .field select:focus{
+    outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(34,49,79,0.12);
+  }
+  .submit-row{margin-top:22px; display:flex; align-items:center; gap:14px;}
+  button.primary{
+    background:var(--navy-deep); color:#F6F1E4; border:none;
+    padding:12px 24px; font-size:15px; font-weight:500; border-radius:4px;
+    cursor:pointer; font-family:'IBM Plex Sans', sans-serif;
+    transition:background .15s ease;
+  }
+  button.primary:hover{background:var(--navy);}
+  .submit-hint{font-size:13px; color:var(--ink-soft);}
+
+  /* results */
+  #results-section{padding:8px 0 40px; display:none;}
+  #results-section.visible{display:block;}
+  .results-heading{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px;}
+  .results-heading h2{font-size:20px;}
+  .results-count{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--ink-soft);}
+
+  .scheme-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-left:4px solid var(--green);
+    border-radius:4px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    position:relative;
+    animation:stampIn .35s ease both;
+  }
+  .scheme-card.no-match{border-left-color:var(--line-strong);}
+  @keyframes stampIn{
+    from{opacity:0; transform:scale(.96) rotate(-1deg);}
+    to{opacity:1; transform:scale(1) rotate(0);}
+  }
+  .scheme-top{display:flex; align-items:flex-start; justify-content:space-between; gap:16px;}
+  .scheme-name{font-family:'Source Serif 4', serif; font-size:17px; font-weight:600; color:var(--navy-deep);}
+  .scheme-cat{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-top:3px;}
+  .stamp{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:500;
+    color:var(--green); border:1.5px solid var(--green); border-radius:3px;
+    padding:3px 9px; letter-spacing:.06em; text-transform:uppercase;
+    transform:rotate(-4deg); white-space:nowrap;
+  }
+  .scheme-desc{font-size:14px; color:var(--ink-soft); margin-top:8px;}
+  .scheme-details{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line-strong); font-size:13.5px; display:none;}
+  .scheme-details.open{display:block;}
+  .scheme-details dt{color:var(--ink-soft); font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-top:10px;}
+  .scheme-details dd{margin:4px 0 0; color:var(--ink);}
+  .toggle-link{
+    background:none; border:none; color:var(--amber-deep); font-size:13px; font-weight:500;
+    cursor:pointer; padding:0; margin-top:10px; font-family:'IBM Plex Sans', sans-serif;
+    text-decoration:underline;
+  }
+  .empty-note{
+    background:var(--red-pale); border:1px solid #E0C3B8; color:var(--red-clay);
+    padding:14px 18px; border-radius:4px; font-size:14px;
+  }
+
+  /* directory */
+  .directory{padding:12px 0 60px;}
+  .directory h2{font-size:20px; margin-bottom:6px;}
+  .directory p.sub{color:var(--ink-soft); font-size:14px; margin-bottom:18px;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+  .chip{
+    font-size:13px; padding:6px 14px; border-radius:16px;
+    border:1px solid var(--line-strong); background:var(--paper-raised);
+    color:var(--ink-soft); cursor:pointer; font-family:'IBM Plex Sans', sans-serif;
+  }
+  .chip.active{background:var(--navy-deep); color:#F6F1E4; border-color:var(--navy-deep);}
+  .dir-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .dir-card{
+    background:var(--paper-raised); border:1px solid var(--line); border-radius:4px;
+    padding:14px 16px;
+  }
+  .dir-card .scheme-name{font-size:15px;}
+  .dir-card .scheme-cat{margin-top:2px;}
+  .dir-card .scheme-desc{margin-top:6px; font-size:13px;}
+
+  footer{
+    background:var(--navy-deep); color:#B9C0CE; padding:28px 0; font-size:13px;
+  }
+  footer a{color:#E7C77F;}
+  footer .disclaimer{max-width:640px; margin-bottom:10px; line-height:1.6;}
+
+  @media (max-width:640px){
+    .field-grid{grid-template-columns:1fr;}
+    .dir-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <div class="brand-name">Setu</div>
+        <div class="brand-tag">a bridge to your entitlements</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Find the government schemes you already qualify for.</h1>
+    <p class="lede">Fill in a few details below. Setu checks them against common central government welfare schemes and shows you what you may be eligible to apply for — no login required.</p>
+
+    <div class="form-card">
+      <div class="field-grid">
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" placeholder="e.g. 24" min="0" max="110">
+        </div>
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="any">Prefer not to say</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="occupation">Occupation</label>
+          <select id="occupation">
+            <option value="student">Student</option>
+            <option value="farmer">Farmer</option>
+            <option value="daily_wage">Daily wage / informal worker</option>
+            <option value="self_employed">Self-employed / small business</option>
+            <option value="salaried">Salaried employee</option>
+            <option value="unemployed">Unemployed</option>
+            <option value="retired">Retired / senior citizen</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="income">Annual family income (INR)</label>
+          <input type="number" id="income" placeholder="e.g. 150000" min="0">
+        </div>
+      </div>
+      <div class="submit-row">
+        <button class="primary" id="check-btn">Check eligibility</button>
+        <span class="submit-hint">Takes a few seconds. Nothing is saved or sent anywhere.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results-section" class="wrap">
+  <div class="results-heading">
+    <h2>Your matches</h2>
+    <span class="results-count" id="results-count"></span>
+  </div>
+  <div id="results"></div>
+</section>
+
+<section class="directory">
+  <div class="wrap">
+    <h2>Browse all schemes</h2>
+    <p class="sub">Explore the full list regardless of your details above.</p>
+    <div class="chip-row" id="chip-row"></div>
+    <div class="dir-grid" id="dir-grid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer">Setu is an independent, unofficial tool built to help people discover schemes they might not know about. Eligibility rules shown here are simplified for general guidance and may not reflect the latest official criteria, income limits, or state-specific variations. Always confirm details and apply through <a href="https://www.myscheme.gov.in" target="_blank" rel="noopener">myscheme.gov.in</a> or your nearest Common Service Centre before relying on this information.</p>
+    <p>Built with Setu · not affiliated with the Government of India</p>
+  </div>
+</footer>
+
+<script>
+const schemes = [
+  {
+    id:"pmkisan", name:"PM-KISAN", category:"Farmer",
+    desc:"Direct income support of ₹6,000 a year for land-owning farmer families, paid in three instalments.",
+    match:(a,o,i,g)=> o==="farmer",
+    documents:["Aadhaar card","Land ownership records","Bank account passbook"],
+    apply:"Register at the PM-KISAN portal or through your local Common Service Centre with land and bank details."
+  },
+  {
+    id:"ayushman", name:"Ayushman Bharat (PM-JAY)", category:"Health",
+    desc:"Free health cover up to ₹5 lakh per family per year for hospital treatment.",
+    match:(a,o,i,g)=> i<250000,
+    documents:["Aadhaar card","Ration card or family ID","Income certificate"],
+    apply:"Check eligibility on the PM-JAY portal using your ration card or SECC data, then visit an empanelled hospital."
+  },
+  {
+    id:"nsp", name:"National Scholarship Portal schemes", category:"Education",
+    desc:"Pre-matric, post-matric and merit scholarships for school and college students.",
+    match:(a,o,i,g)=> o==="student" && i<800000,
+    documents:["Aadhaar card","Previous year mark sheet","Income certificate","Bank account details"],
+    apply:"Register on the National Scholarship Portal, select the matching scheme for your class or course, and upload documents."
+  },
+  {
+    id:"apy", name:"Atal Pension Yojana", category:"Financial inclusion",
+    desc:"A guaranteed monthly pension of ₹1,000 to ₹5,000 after age 60, for workers without formal pension cover.",
+    match:(a,o,i,g)=> a>=18 && a<=40 && (o==="daily_wage"||o==="self_employed"),
+    documents:["Aadhaar card","Bank account","Mobile number"],
+    apply:"Visit your bank or post office branch and ask to enrol in Atal Pension Yojana."
+  },
+  {
+    id:"pmay", name:"PM Awas Yojana", category:"Housing",
+    desc:"Financial assistance and interest subsidy to help low income families build or buy a home.",
+    match:(a,o,i,g)=> i<300000,
+    documents:["Aadhaar card","Income certificate","Proof of not owning a pucca house"],
+    apply:"Apply online via the PMAY portal or through your local municipal or panchayat office."
+  },
+  {
+    id:"pmjjby", name:"PMJJBY / PMSBY insurance", category:"Financial inclusion",
+    desc:"Low cost life insurance (PMJJBY) and accident insurance (PMSBY) for as little as ₹20 a year combined.",
+    match:(a,o,i,g)=> a>=18 && a<=50,
+    documents:["Aadhaar card","Bank account"],
+    apply:"Ask your bank to enrol you — premiums are auto-debited annually from your savings account."
+  },
+  {
+    id:"ssy", name:"Sukanya Samriddhi Yojana", category:"Women and child",
+    desc:"A high interest savings scheme to build a fund for a girl child's education and marriage.",
+    match:(a,o,i,g)=> g==="female" && a<10,
+    documents:["Girl child's birth certificate","Guardian's Aadhaar and ID proof"],
+    apply:"Open an account at any post office or authorised bank branch in the girl child's name."
+  },
+  {
+    id:"mudra", name:"MUDRA Loan Yojana", category:"Employment",
+    desc:"Collateral free loans up to ₹10 lakh for small and micro business owners.",
+    match:(a,o,i,g)=> o==="self_employed",
+    documents:["Aadhaar card","Business plan or proof of business","Bank statements"],
+    apply:"Apply through any participating bank, NBFC, or microfinance institution under Shishu, Kishor, or Tarun categories."
+  },
+  {
+    id:"mgnrega", name:"MGNREGA", category:"Employment",
+    desc:"A legal guarantee of 100 days of paid rural employment per household per year.",
+    match:(a,o,i,g)=> o==="daily_wage"||o==="unemployed",
+    documents:["Aadhaar card","Job card (or application for one)","Bank account"],
+    apply:"Apply for a job card at your gram panchayat office to request work under the scheme."
+  },
+  {
+    id:"igndps", name:"Indira Gandhi National Old Age Pension", category:"Senior citizen",
+    desc:"A monthly pension for senior citizens from households below the poverty line.",
+    match:(a,o,i,g)=> a>=60 && i<200000,
+    documents:["Aadhaar card","Age proof","BPL certificate or income proof"],
+    apply:"Apply through your local social welfare department or gram panchayat office."
+  },
+  {
+    id:"ujjwala", name:"Pradhan Mantri Ujjwala Yojana", category:"Women and child",
+    desc:"Free LPG gas connection for women from low income households.",
+    match:(a,o,i,g)=> g==="female" && i<300000,
+    documents:["Aadhaar card","BPL or ration card","Bank account"],
+    apply:"Apply at any nearby LPG distributor with your ration card and identity documents."
+  },
+  {
+    id:"standup", name:"Stand-Up India", category:"Employment",
+    desc:"Bank loans between ₹10 lakh and ₹1 crore for women and SC/ST entrepreneurs starting a new enterprise.",
+    match:(a,o,i,g)=> o==="self_employed" && g==="female",
+    documents:["Aadhaar card","Business plan","Caste certificate if applicable"],
+    apply:"Approach any scheduled commercial bank branch or apply via the Stand-Up India portal."
+  }
+];
+
+function renderDirectory(filter){
+  const grid = document.getElementById("dir-grid");
+  const list = filter === "all" ? schemes : schemes.filter(s => s.category === filter);
+  grid.innerHTML = list.map(s => `
+    <div class="dir-card">
+      <div class="scheme-name">${s.name}</div>
+      <div class="scheme-cat">${s.category}</div>
+      <div class="scheme-desc">${s.desc}</div>
+    </div>
+  `).join("");
+}
+
+function renderChips(){
+  const cats = ["all", ...new Set(schemes.map(s => s.category))];
+  const row = document.getElementById("chip-row");
+  row.innerHTML = cats.map((c,idx) => `<button class="chip ${idx===0?'active':''}" data-cat="${c}">${c==="all"?"All schemes":c}</button>`).join("");
+  row.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      row.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      renderDirectory(chip.dataset.cat);
+    });
+  });
+}
+
+function toggleDetails(id){
+  const el = document.getElementById("details-"+id);
+  el.classList.toggle("open");
+}
+
+document.getElementById("check-btn").addEventListener("click", () => {
+  const age = parseInt(document.getElementById("age").value) || 0;
+  const gender = document.getElementById("gender").value;
+  const occupation = document.getElementById("occupation").value;
+  const incomeVal = document.getElementById("income").value;
+  const income = incomeVal ? parseInt(incomeVal) : 999999999;
+
+  const matched = schemes.filter(s => s.match(age, occupation, income, gender));
+  const section = document.getElementById("results-section");
+  const box = document.getElementById("results");
+  const count = document.getElementById("results-count");
+  section.classList.add("visible");
+  section.scrollIntoView({behavior:"smooth", block:"start"});
+
+  if (matched.length === 0){
+    count.textContent = "";
+    box.innerHTML = `<div class="empty-note">No matches found with these details. Try adjusting occupation or income, or browse all schemes below.</div>`;
+    return;
+  }
+
+  count.textContent = matched.length + " match" + (matched.length>1?"es":"");
+  box.innerHTML = matched.map(s => `
+    <div class="scheme-card">
+      <div class="scheme-top">
+        <div>
+          <div class="scheme-name">${s.name}</div>
+          <div class="scheme-cat">${s.category}</div>
+        </div>
+        <div class="stamp">Eligible</div>
+      </div>
+      <div class="scheme-desc">${s.desc}</div>
+      <button class="toggle-link" onclick="toggleDetails('${s.id}')">How to apply and documents needed</button>
+      <dl class="scheme-details" id="details-${s.id}">
+        <dt>Documents typically needed</dt>
+        <dd>${s.documents.join(", ")}</dd>
+        <dt>How to apply</dt>
+        <dd>${s.apply}</dd>
+      </dl>
+    </div>
+  `).join("");
+});
+
+renderChips();
+renderDirectory("all");
+</script>
+
+</body>
+</html>
